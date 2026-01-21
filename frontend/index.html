@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>RideSharing DApp</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.10.0/dist/ethers.umd.min.js"></script>
+<style>
+body { font-family: Arial, sans-serif; background: #0f172a; color: #e5e7eb; padding: 30px; }
+h1 { color: #38bdf8; }
+.card { background: #020617; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+button { background: #38bdf8; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; }
+input { padding: 8px; width: 100%; margin: 5px 0; }
+</style>
+</head>
+<body>
+
+
+<h1>🚕 RideSharing DApp (Sepolia)</h1>
+
+
+<div class="card">
+<button onclick="connectWallet()">Connect Wallet</button>
+<p id="account">Not connected</p>
+</div>
+
+
+<div class="card">
+<h3>Create Ride</h3>
+<input id="destination" placeholder="Destination" />
+<input id="price" placeholder="Price in ETH" />
+<button onclick="createRide()">Create</button>
+</div>
+
+
+<div class="card">
+<h3>Accept Ride</h3>
+<input id="rideId" placeholder="Ride ID" />
+<button onclick="acceptRide()">Accept</button>
+</div>
+
+
+<script>
+const contractAddress = "0x7572808C7c06460adF1e27Aa87c8f4419229c70C";
+const abi = [
+"function createRide(string destination) payable",
+"function acceptRide(uint256 rideId) payable"
+];
+
+
+let provider, signer, contract;
+
+
+async function connectWallet() {
+if (!window.ethereum) return alert('Install MetaMask');
+provider = new ethers.BrowserProvider(window.ethereum);
+await provider.send("eth_requestAccounts", []);
+signer = await provider.getSigner();
+const network = await provider.getNetwork();
+if (network.chainId !== 11155111n) {
+alert('Switch to Sepolia Network');
+}
+contract = new ethers.Contract(contractAddress, abi, signer);
+document.getElementById('account').innerText = await signer.getAddress();
+}
+
+
+async function createRide() {
+const dest = document.getElementById('destination').value;
+const price = document.getElementById('price').value;
+const tx = await contract.createRide(dest, {
+value: ethers.parseEther(price)
+});
+await tx.wait();
+alert('Ride created');
+}
+
+
+async function acceptRide() {
+const id = document.getElementById('rideId').value;
+const tx = await contract.acceptRide(id);
+await tx.wait();
+alert('Ride accepted');
+}
+</script>
+
+
+</body>
+</html>
